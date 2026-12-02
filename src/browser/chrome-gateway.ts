@@ -35,20 +35,22 @@ export function toOriginPattern(value: string): string {
 
 function grantedPatternCoversUrl(pattern: string, url: URL): boolean {
   if (pattern === '<all_urls>') return true;
-  const match = /^(\*|https?):\/\/([^/]+)\//i.exec(pattern);
+  const match = /^(\*|https?):\/\/(\[[\da-f:]+\]|[^/:]+)(?::(\*|\d+))?\//i.exec(pattern);
   if (!match) return false;
   const scheme = match[1];
   const hostPatternValue = match[2];
   if (!scheme || !hostPatternValue) return false;
   if (scheme !== '*' && `${scheme.toLowerCase()}:` !== url.protocol) return false;
+  const port = match[3];
+  const targetPort = url.port || (url.protocol === 'https:' ? '443' : '80');
+  if (port && port !== '*' && port !== targetPort) return false;
 
   const hostPattern = hostPatternValue.toLowerCase();
-  const targetHost = url.host.toLowerCase();
+  const targetHost = url.hostname.toLowerCase();
   if (hostPattern === '*') return true;
   if (hostPattern.startsWith('*.')) {
     const baseHost = hostPattern.slice(2);
-    const targetHostname = url.hostname.toLowerCase();
-    return targetHostname === baseHost || targetHostname.endsWith(`.${baseHost}`);
+    return targetHost === baseHost || targetHost.endsWith(`.${baseHost}`);
   }
   return hostPattern === targetHost;
 }

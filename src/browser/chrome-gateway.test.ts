@@ -46,6 +46,22 @@ describe('toOriginPattern', () => {
   });
 
   it.each([
+    ['https://pt.example/*', 'https://pt.example:8443/list', true],
+    ['https://*.pt.example:8443/*', 'https://sub.pt.example:8443/list', true],
+    ['https://*.pt.example:8443/*', 'https://sub.pt.example/list', false],
+    ['https://pt.example:443/*', 'https://pt.example/list', true],
+    ['http://[::1]:*/*', 'http://[::1]:8080/', true],
+    ['http://[::1]:8081/*', 'http://[::1]:8080/', false],
+    ['https://*.pt.example/*', 'https://otherpt.example:8443/', false],
+  ])('matches the granted pattern %s against %s', async (grant, url, expected) => {
+    vi.stubGlobal('chrome', {
+      tabs: { query: async () => [{ id: 42, url }] },
+      permissions: { getAll: async () => ({ origins: [grant] }) },
+    });
+    expect((await getActivePageContext()).hasPermission).toBe(expected);
+  });
+
+  it.each([
     ['https://hhanclub.net/*'],
     ['https://*/*'],
     ['<all_urls>'],
