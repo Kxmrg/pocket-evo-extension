@@ -1,17 +1,29 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { consumeFullscreenQr, openFullscreenQr, type FullscreenQrSession } from './fullscreen-qr';
+import { installTestQrLocks } from '../../test/qr-locks';
 
 const session: FullscreenQrSession = {
   text: 'pocket-evo://import/site?v=1&data=secret',
   siteName: 'Example PT',
 };
 
+beforeEach(installTestQrLocks);
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
 describe('fullscreen QR transfer', () => {
+  it('allows only one tab to consume a transfer opened twice at once', async () => {
+    let stored: unknown = { ...session, expiresAt: Date.now() + 60_000 };
+    const storage = {
+      get: async (key: string) => ({ [key]: stored }),
+      remove: async () => { stored = undefined; },
+    };
+    vi.stubGlobal('chrome', { storage: { session: storage } });
+    const results = await Promise.all([consumeFullscreenQr('#shared'), consumeFullscreenQr('#shared')]);
+    expect(results).toEqual([session, null]);
+  });
   it('stores the QR in memory and opens only an opaque id in a new tab', async () => {
     const set = vi.fn().mockResolvedValue(undefined);
     const open = vi.fn().mockResolvedValue(undefined);

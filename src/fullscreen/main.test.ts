@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { installTestQrLocks } from '../../test/qr-locks';
 
 const toCanvas = vi.hoisted(() => vi.fn());
 vi.mock('qrcode', () => ({ default: { toCanvas } }));
@@ -15,6 +16,7 @@ function stubSession(get = async () => ({
 }
 
 beforeEach(() => {
+  installTestQrLocks();
   vi.resetModules();
   vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['en-US']);
   toCanvas.mockReset().mockResolvedValue(undefined);

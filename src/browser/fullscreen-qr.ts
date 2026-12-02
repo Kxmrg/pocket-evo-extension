@@ -84,9 +84,11 @@ export async function consumeFullscreenQr(
   const id = hash.replace(/^#/, '');
   if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) return null;
   const key = storageKey(id);
-  const value = await services.get(key);
-  await services.remove(key);
-  return validSession(value) && value.expiresAt > Date.now()
-    ? { text: value.text, siteName: value.siteName }
-    : null;
+  return navigator.locks.request(key, async () => {
+    const value = await services.get(key);
+    await services.remove(key);
+    return validSession(value) && value.expiresAt > Date.now()
+      ? { text: value.text, siteName: value.siteName }
+      : null;
+  });
 }
