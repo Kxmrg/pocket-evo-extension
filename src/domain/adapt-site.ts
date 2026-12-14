@@ -49,6 +49,8 @@ const schemeMap: Partial<Record<ArchitectureId, 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 
 };
 
 function siteName(snapshot: PageSnapshot, id: ArchitectureId): string {
+  // HDCiTY rotates the document title, so its first segment is unstable.
+  if (snapshot.host === 'hdcity.city') return 'HDCiTY';
   if (independentHtml.has(id)) return independentHtmlNames[id]!;
   if (id === 'beyondhd') return 'BeyondHD';
   if (id === 'rousi') return 'Rousi';

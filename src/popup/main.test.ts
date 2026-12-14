@@ -186,8 +186,20 @@ describe('popup editing and async boundaries', () => {
   });
 
   it('prevents duplicate add-current requests and caps the list at fifty entries', async () => {
+    const collection = await import('../application/collect-site');
+    const collect = collection.collectSiteDraft;
+    vi.spyOn(collection, 'collectSiteDraft').mockImplementationOnce(async deps => {
+      const result = await collect(deps);
+      if (result.state === 'ready') {
+        result.draft.pages = Array.from({ length: 48 }, (_, index) => ({
+          ...result.draft.pages[0]!, name: `Page ${index + 1}`, path: `/torrents.php?cat=${index + 1}`,
+        }));
+      }
+      return result;
+    });
     await boot();
-    for (let index = 0; index < 48; index++) click('[data-action="add-manual-page"]');
+    click('[data-action="add-manual-page"]');
+    expect(document.querySelectorAll('.page-row')).toHaveLength(49);
     let finish!:(value:PageSnapshot)=>void;
     browser.snapshot.mockReturnValueOnce(new Promise<PageSnapshot>(resolve=>{finish=resolve;}));
     click('[data-action="add-current-page"]'); click('[data-action="add-current-page"]'); await settle();

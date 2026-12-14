@@ -69,7 +69,10 @@ export function createPopupView(root:HTMLElement,locale:Locale):PopupView {
     }
     for(const message of content.querySelectorAll<HTMLElement>('[data-field-warning]')){
       const key=message.dataset.fieldWarning!;const warning=state.draft.fieldWarnings[key];
-      message.textContent=warning?issueText(warning,locale):'';message.hidden=!warning||Boolean(state.errors[key]);
+      const error = state.errors[key];
+      const issue = key === 'cookie' && error ? error : error ? undefined : warning;
+      message.textContent = issue ? issueText(issue, locale) : '';
+      message.hidden = !issue;
     }
     for(const reveal of content.querySelectorAll<HTMLButtonElement>('[data-reveal]')){
       const key=reveal.dataset.reveal!,show=state.revealed.has(key),input=content.querySelector<HTMLInputElement>(`#${key}`);

@@ -41,6 +41,12 @@ export function normalizeEntryPath(id: ArchitectureId, path: string): string {
 export function draftPageFromSnapshot(snapshot: PageSnapshot, name: string, architecture?: ArchitectureId): DraftPage | null {
   try {
     const current = new URL(snapshot.url);
+    if (architecture === 'nexusphp' && current.hostname === 'hdcity.city') {
+      if (current.pathname !== '/pt') return null;
+      current.searchParams.delete('page');
+      const path = current.pathname + current.search;
+      return validEntry(architecture, path) ? { name, path, tags: null, selected: true } : null;
+    }
     if (architecture === 'nexusphp' && isHxptAddress(current.origin)) {
       if (current.pathname !== '/torrents' || !validEntry(architecture, current.pathname + current.search)) return null;
       current.searchParams.delete('p');
@@ -74,6 +80,9 @@ export function draftPageFromSnapshot(snapshot: PageSnapshot, name: string, arch
 }
 
 export function createManualPage(id: ArchitectureId, address = ''): DraftPage {
+  if (id === 'nexusphp' && address === 'https://hdcity.city') {
+    return { name: '', path: '/pt', tags: null, selected: true };
+  }
   return {
     name: '',
     path: id === 'nexusphp' && isHxptAddress(address) ? '/torrents' : defaultPathByArchitecture[id] ?? '/torrents.php',
@@ -106,6 +115,7 @@ export function extractTorrentPages(id: ArchitectureId, snapshot: PageSnapshot):
   if (id === 'haidan') return page('/torrents.php');
   if (id === 'sunnypt') return page('/torrents?category=All');
   if (id !== 'nexusphp') return [];
+  if (snapshot.host === 'hdcity.city') return page('/pt');
   if (isHxptAddress(snapshot.origin)) return page('/torrents');
   const base = new URL(snapshot.url);
   const candidates = snapshot.links.flatMap(link=> {

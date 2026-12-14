@@ -63,7 +63,11 @@ export function validateDraft(draft: SiteDraft): DraftValidation {
     const u = new URL(address);
     if (!['http:','https:'].includes(u.protocol) || !u.hostname || u.username || u.password || u.search || u.hash || (u.pathname !== '/' && u.pathname !== '')) throw new Error();
   } catch { errors.address = { code: 'addressInvalid' }; }
-  if (draft.architecture !== 'mtorrent' && draft.architecture !== 'piggo' && (!draft.cookie.trim() || draft.cookie.length > 16384 || /[\r\n]/.test(draft.cookie))) errors.cookie = { code: 'cookieInvalid' };
+  if (draft.architecture !== 'mtorrent' && draft.architecture !== 'piggo' && (!draft.cookie.trim() || draft.cookie.length > 16384 || /[\r\n]/.test(draft.cookie))) {
+    const reason = draft.fieldWarnings.cookie;
+    errors.cookie = !draft.cookie && (reason?.code === 'cookieReadMissing' || reason?.code === 'cookieUnavailable')
+      ? reason : { code: 'cookieInvalid' };
+  }
   if (draft.architecture !== 'mtorrent' && !usesHxptWebSession(draft.architecture, draft.address) && ((draft.passkey?.length ?? 0)>256 || /[\s\x00-\x1f]/.test(draft.passkey ?? ''))) errors.passkey = { code: 'passkeyInvalid' };
   if (draft.architecture === 'mtorrent') {
     if (!draft.token?.trim()) errors.token = { code: 'apiKeyRequired' };

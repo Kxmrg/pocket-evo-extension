@@ -46,6 +46,15 @@ beforeEach(() => {
 afterEach(()=>{view.dispose();vi.useRealTimers();vi.unstubAllGlobals();});
 
 describe('production view interactions',()=>{
+  it.each(['cookieUnavailable','cookieReadMissing'] as const)('shows %s below the empty cookie field',code=>{
+    const issue = {code};
+    view.render(ready({draft:draft({cookie:'',fieldWarnings:{cookie:issue}}),errors:{cookie:issue}}),handlers);
+    const message=root.querySelector<HTMLElement>('[data-field-warning="cookie"]')!;
+    expect(message.hidden).toBe(false);
+    expect(message.textContent).toContain('Cookie');
+    view.render(ready(),handlers);
+    expect(root.querySelector<HTMLElement>('[data-field-warning="cookie"]')!.hidden).toBe(true);
+  });
   it('requires explicit read and has one concise three-step guide',()=>{
     view.render({kind:'idle'},handlers);
     expect(root.querySelector('#site-form')).toBeNull();

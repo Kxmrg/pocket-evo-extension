@@ -1,3 +1,4 @@
+import {detectArchitecture} from './detect-architecture';
 import {expect,it} from 'vitest';
 import {extractTorrentPages,draftPageFromSnapshot,createManualPage} from './torrent-pages';
 import {fixture} from './evo-fixture';
@@ -29,6 +30,14 @@ it('converts mobile MT categories to API entry syntax',()=>{
   expect(draftPageFromSnapshot(snapshot('https://h5.m-team.io/index#/torrents?onlyFav=1'),'收藏')).toBeNull();
 });
 
+it('limits HDCity imports to its PT list', () => {
+  const origin = 'https://hdcity.city';
+  const list = snapshot(origin + '/pt?spstate=2&page=1');
+  expect(detectArchitecture(list).id).toBe('nexusphp');
+  expect(extractTorrentPages('nexusphp', list)[0]?.path).toBe('/pt');
+  expect(draftPageFromSnapshot(list, 'Free', 'nexusphp')?.path).toBe('/pt?spstate=2');
+  expect(draftPageFromSnapshot(snapshot(origin + '/download?id=1'), 'DL', 'nexusphp')).toBeNull();
+});
 it('uses the HXPT web entry for manual pages and keeps explicit category filters', () => {
   const origin = 'https://www.hxpt.org';
   expect(createManualPage('nexusphp', origin).path).toBe('/torrents');

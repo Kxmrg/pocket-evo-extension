@@ -25,6 +25,28 @@ function input(id: ArchitectureId, url: string, overrides: Partial<PageSnapshot>
 }
 
 describe('adaptSite', () => {
+  it('imports the RailgunPT redesign without the legacy account block', () => {
+    const source = input('unknown', 'https://bilibili.download/torrents.php', {
+      title: 'RailgunPT :: 种子',
+      textSample: 'RailgunPT Powered by NexusPHP',
+      links: ['torrents.php', 'userdetails.php?id=42', 'details.php?id=100', 'download.php?id=100']
+        .map(path => ({ text: '', href: 'https://bilibili.download/' + path })),
+    });
+    const draft = adaptSite({ ...source, detection: detectArchitecture(source.snapshot) });
+    expect(buildImportPayload(draft).site).toMatchObject({
+      family: 'nexusphp', name: 'RailgunPT', entries: [{ path: '/torrents.php' }],
+    });
+  });
+  it.each(['ment - HDCiTY Torrents - An Advanced City For Entertain', 'Y Torrents - An Advanced City For Entertainment - HDCiT'])(
+    'keeps the HDCiTY name and entry when the title rotates to %s', title => {
+      const source = input('unknown', 'https://hdcity.city/pt', { title });
+      const draft = adaptSite({ ...source, detection: detectArchitecture(source.snapshot) });
+      expect(draft.name).toBe('HDCiTY');
+      expect(buildImportPayload(draft).site).toMatchObject({
+        name: 'HDCiTY', entries: [{ path: '/pt' }],
+      });
+    },
+  );
   it.each(['/my', '/torrents?p=2', '/torrent/42'])('imports HXPT from %s using the NP list entry', path => {
     const source = input('unknown', 'https://www.hxpt.org' + path, {title: '好学 · PT'});
     const detection = detectArchitecture(source.snapshot);
