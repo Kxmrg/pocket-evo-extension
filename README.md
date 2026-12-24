@@ -2,6 +2,10 @@
 
 一个用于 Pocket Evo App 快速添加站点的 Chrome 扩展。它可以从已登录的站点读取导入所需的配置，并生成供 Pocket Evo 手机端扫码导入的二维码。
 
+## 1.6.3
+
+支持戏台之上（StageAbove）。在 [官方种子](https://www.stageabove.top/torrents/official) 页面登录后，读取站点数据。默认提供「官方」「转载」「全部」三个入口，按需勾选后使用 Pocket Evo 3.0.4 或更高版本扫码。二维码包含登录 Cookie，请勿转发。无需填写 API Key 或 Passkey。
+
 ## 开发
 
 需要 Node.js 24 或兼容版本。

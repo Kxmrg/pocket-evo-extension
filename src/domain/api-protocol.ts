@@ -4,6 +4,7 @@ export function apiProtocol(address: string): ArchitectureId | null {
     const u = new URL(address);
     if ((u.protocol !== 'https:' && !(u.protocol === 'http:' && u.hostname === 'cinemageddon.net')) || u.port || u.username || u.password) return null;
     const domains: Record<string, ArchitectureId> = {
+      'www.stageabove.top':'stageabove',
       'piggo.me':'piggo',
       'beyond-hd.me':'beyondhd',
       'exoticaz.to':'exoticaz','filelist.io':'filelist','cinemageddon.net':'cinemageddon',
@@ -19,4 +20,4 @@ export function apiProtocol(address: string): ArchitectureId | null {
     return domains[u.hostname] ?? null;
   } catch { return null; }
 }
-export const independentApis = new Set<ArchitectureId>(['exoticaz','filelist','cinemageddon','hdbits','karagarga','torrentleech','ying','iptorrents','yzyy','api','beyondhd','tnode','mtorrent','haidan','sunnypt','rousi','yema','cola','piggo']);
+export const independentApis = new Set<ArchitectureId>(['exoticaz','filelist','cinemageddon','hdbits','karagarga','torrentleech','ying','iptorrents','yzyy','api','beyondhd','tnode','mtorrent','haidan','sunnypt','stageabove','rousi','yema','cola','piggo']);

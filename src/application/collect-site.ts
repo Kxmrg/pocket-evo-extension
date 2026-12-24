@@ -53,7 +53,8 @@ export async function collectSiteDraft(deps: CollectionDeps): Promise<Collection
       return { state: 'unsupported', detection };
     }
     // Cola scopes its real HttpOnly session to the API path; /browse only has a marker.
-    const cookieUrl = detection.id === 'cola' ? new URL('/api/v1/me', snapshot.origin).href : snapshot.url;
+    const cookieUrl = detection.id === 'stageabove' ? new URL('/session/token', snapshot.origin).href
+      : detection.id === 'cola' ? new URL('/api/v1/me', snapshot.origin).href : snapshot.url;
     let cookies: CookieLike[] = [];
     let cookieReadFailed = false;
     if (detection.id !== 'piggo') {

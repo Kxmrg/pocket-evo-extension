@@ -6,6 +6,7 @@ export type ArchitectureId =
   | 'piggo'
   | 'haidan'
   | 'sunnypt'
+  | 'stageabove'
   | 'rousi'
   | 'yema'
   | 'cola'

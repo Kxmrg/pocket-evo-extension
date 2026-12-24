@@ -19,6 +19,7 @@ const defaultPathByArchitecture: Partial<Record<ArchitectureId, string>> = {
   piggo: '/torrents',
   haidan: '/torrents.php',
   sunnypt: '/torrents?category=All',
+  stageabove: '/torrents/official',
   rousi: '/torrents',
   yema: '/torrent/list',
   cola: '/browse?direction=desc&view=torrents',
@@ -41,6 +42,11 @@ export function normalizeEntryPath(id: ArchitectureId, path: string): string {
 export function draftPageFromSnapshot(snapshot: PageSnapshot, name: string, architecture?: ArchitectureId): DraftPage | null {
   try {
     const current = new URL(snapshot.url);
+    if (apiProtocol(current.origin) === 'stageabove') {
+      current.searchParams.delete('page');
+      const path = current.pathname + current.search;
+      return validEntry('stageabove', path) ? {name, path, tags:null, selected:true} : null;
+    }
     if (architecture === 'nexusphp' && current.hostname === 'hdcity.city') {
       if (current.pathname !== '/pt') return null;
       current.searchParams.delete('page');
@@ -109,6 +115,11 @@ export function extractTorrentPages(id: ArchitectureId, snapshot: PageSnapshot):
   if (id === 'mtorrent') return page('/browse');
   if (id === 'piggo') return page('/torrents');
   if (id === 'tnode') return page('/torrent/search');
+  if (id === 'stageabove') return [
+    {name:'官方', path:'/torrents/official', tags:null, selected:true},
+    {name:'转载', path:'/torrents/reprint', tags:null, selected:true},
+    {name:'全部', path:'/search', tags:null, selected:true},
+  ];
   if (id === 'rousi') return page('/torrents');
   if (id === 'yema') return page('/torrent/list');
   if (id === 'cola') return page('/browse?direction=desc&view=torrents');

@@ -18,6 +18,7 @@ const schemeByArchitecture: Partial<Record<ArchitectureId, SiteDraft['scheme']>>
   mtorrent: 2,
   haidan: 3,
   sunnypt: 4,
+  stageabove: 9,
   rousi: 5,
   yema: 6,
   cola: 7,
@@ -25,7 +26,7 @@ const schemeByArchitecture: Partial<Record<ArchitectureId, SiteDraft['scheme']>>
 };
 
 const noPasskey = new Set<ArchitectureId>([
-  ...independentHtml, 'rousi', 'yema', 'cola', 'sunnypt', 'gazelle', 'unit3d', 'btitracker', 'private', 'beyondhd',
+  ...independentHtml, 'stageabove', 'rousi', 'yema', 'cola', 'sunnypt', 'gazelle', 'unit3d', 'btitracker', 'private', 'beyondhd',
 ]);
 
 export function isDraftField(field: string): field is DraftField {

@@ -8,7 +8,7 @@ import { privateSiteForHost } from './private-sites';
 
 export interface SiteDraft {
   architecture: ArchitectureId;
-  scheme: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | null;
+  scheme: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | null;
   name: string;
   address: string;
   cookie: string;
@@ -36,12 +36,13 @@ export interface AdaptSiteInput {
   cookieHeader: string;
 }
 
-const schemeMap: Partial<Record<ArchitectureId, 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8>> = {
+const schemeMap: Partial<Record<ArchitectureId, 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9>> = {
   nexusphp: 0,
   tnode: 1,
   mtorrent: 2,
   haidan: 3,
   sunnypt: 4,
+  stageabove: 9,
   rousi: 5,
   yema: 6,
   cola: 7,
@@ -53,6 +54,7 @@ function siteName(snapshot: PageSnapshot, id: ArchitectureId): string {
   if (snapshot.host === 'hdcity.city') return 'HDCiTY';
   if (independentHtml.has(id)) return independentHtmlNames[id]!;
   if (id === 'beyondhd') return 'BeyondHD';
+  if (id === 'stageabove') return '戏台之上';
   if (id === 'rousi') return 'Rousi';
   if (id === 'yema') return 'YemaPT';
   if (id === 'cola') return '可乐';
@@ -155,7 +157,7 @@ export function adaptSite({ detection, snapshot, cookieHeader }: AdaptSiteInput)
     pages: extractTorrentPages(detection.id, snapshot),
     passkey: detection.id === 'mtorrent'
       ? mTorrentUid || null
-      : independentHtml.has(detection.id) || detection.id === 'piggo' || detection.id === 'rousi' || detection.id === 'yema' || detection.id === 'cola' || detection.id === 'sunnypt' || detection.id === 'gazelle' || detection.id === 'unit3d' || detection.id === 'btitracker' || detection.id === 'private' || detection.id === 'beyondhd'
+      : independentHtml.has(detection.id) || detection.id === 'piggo' || detection.id === 'stageabove' || detection.id === 'rousi' || detection.id === 'yema' || detection.id === 'cola' || detection.id === 'sunnypt' || detection.id === 'gazelle' || detection.id === 'unit3d' || detection.id === 'btitracker' || detection.id === 'private' || detection.id === 'beyondhd'
         ? null
         : passkey?.value || null,
     userAgent: snapshot.userAgent || null,

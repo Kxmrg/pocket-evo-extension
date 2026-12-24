@@ -27,7 +27,7 @@ export function buildImportPayload(draft: SiteDraft) {
       ...(draft.webToken ? {webToken:draft.webToken} : {}),
       ...(draft.webDeviceId ? {webDeviceId:draft.webDeviceId} : {}),
       ...(draft.webVisitorId ? {webVisitorId:draft.webVisitorId} : {}),
-    } : {cookie:draft.cookie,...(!independentHtml.has(draft.architecture) && !['gazelle','unit3d','btitracker','beyondhd'].includes(draft.architecture) && !usesHxptWebSession(draft.architecture, draft.address) && draft.passkey ? {passkey:draft.passkey} : {})},
+    } : {cookie:draft.cookie,...(!independentHtml.has(draft.architecture) && !['stageabove','gazelle','unit3d','btitracker','beyondhd'].includes(draft.architecture) && !usesHxptWebSession(draft.architecture, draft.address) && draft.passkey ? {passkey:draft.passkey} : {})},
   }};
 }
 
